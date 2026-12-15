@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Word Prediction in 3D — tokens, vectors &amp; distance</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Word Prediction in 3D</h1>
+    <p>A generative-AI word predictor is a prediction machine: text → tokens → numbers → learned vectors → “what word is most likely next?”. This page trains a tiny model on the sentences in <code>data/sentences.js</code>, right in your browser, and lets you fly around the resulting 3D word space.</p>
+  </header>
+
+  <main>
+    <div id="scene-wrap">
+      <canvas id="scene"></canvas>
+      <div class="scene-controls">
+        <button class="secondary" id="btn-toggle-rotate">⏸ Auto-rotate</button>
+        <button class="secondary" id="btn-reset-camera">⤾ Reset view</button>
+      </div>
+      <div class="scene-hint">Drag to orbit · Scroll to zoom · Click a cube to select its word</div>
+      <div id="loading-overlay">
+        <div>Training a tiny word-embedding model on <span id="loading-sentence-count">…</span> sentences…</div>
+        <div id="loading-bar-track"><div id="loading-bar"></div></div>
+        <div id="loading-status" style="color:#8fa0b8;font-size:12px;"></div>
+      </div>
+    </div>
+
+    <aside>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="explore">Distances</button>
+        <button class="tab-btn" data-tab="analogy">Analogies</button>
+        <button class="tab-btn" data-tab="predict">Predict</button>
+        <button class="tab-btn" data-tab="about">About</button>
+      </div>
+
+      <section class="tab-panel active" id="tab-explore">
+        <h2>How close is one word to another?</h2>
+        <p class="hint">Every trained word is a point (a little cube) in space. Words the model learned to use in similar ways end up close together. Pick a word to see its nearest neighbours and the live distance between them.</p>
+        <label for="explore-select">Word</label>
+        <select id="explore-select"></select>
+        <button id="explore-go">Show nearest words</button>
+        <h3>Nearest neighbours</h3>
+        <div id="explore-results"></div>
+      </section>
+
+      <section class="tab-panel" id="tab-analogy">
+        <h2>Word correlations (analogies)</h2>
+        <p class="hint">Classic embedding trick: <em>king − man + woman ≈ queen</em>. Pick A, B and C — the app computes vec(B) − vec(A) + vec(C) and finds which trained word lands closest to that point.</p>
+        <div class="chip-row" id="analogy-presets"></div>
+        <div class="analogy-row">
+          <select id="analogy-a"></select>
+          <span class="analogy-eq">is to</span>
+          <select id="analogy-b"></select>
+        </div>
+        <div class="analogy-row">
+          <span class="analogy-eq">as</span>
+          <select id="analogy-c"></select>
+          <span class="analogy-eq">is to ?</span>
+        </div>
+        <button id="analogy-go">Compute analogy</button>
+        <h3>Closest matches</h3>
+        <div id="analogy-results"></div>
+      </section>
+
+      <section class="tab-panel" id="tab-predict">
+        <h2>Predict the next word</h2>
+        <p class="hint">Type a few words. The last word is looked up in a frequency table built from the training sentences — the same idea as “The Eiffel Tower is in…” from the assignment text, just vastly simplified.</p>
+        <label for="predict-input">Sentence so far</label>
+        <input type="text" id="predict-input" placeholder="The eiffel tower is in" />
+        <div class="chip-row">
+          <button class="chip" id="predict-example">“The Eiffel Tower is in…”</button>
+          <button class="chip" id="predict-example2">“The king and the queen have a…”</button>
+        </div>
+        <h3>Tokens → numbers</h3>
+        <div class="token-row" id="predict-tokens"></div>
+        <h3>Most likely next word</h3>
+        <div id="predict-results"></div>
+      </section>
+
+      <section class="tab-panel" id="tab-about">
+        <h2>What is actually happening?</h2>
+        <p class="hint"><strong>1. Tokenize.</strong> Every sentence in the data file is lower-cased and split into word tokens, then each unique word gets an integer id — this is the “convert text into numbers” step.</p>
+        <p class="hint"><strong>2. Learn vectors.</strong> A tiny skip-gram model (word2vec-style) is trained for a number of epochs directly in your browser. It repeatedly guesses which words appear near which other words and nudges a list of numbers (a vector) per word until nearby-in-meaning words end up with similar vectors.</p>
+        <p class="hint"><strong>3. Reduce to 3D.</strong> Those vectors have more than 3 numbers each (so the model has room to learn subtle patterns), so PCA — a standard dimensionality-reduction technique — squashes them down to the 3 (x, y, z) numbers you see plotted as cubes.</p>
+        <p class="hint"><strong>4. Predict.</strong> The “Distances” and “Analogies” tabs use the learned vectors (nearest-neighbour search / vector arithmetic). The “Predict” tab instead uses a much simpler word-frequency table (a bigram model) to mirror exactly how the assignment’s “Eiffel Tower is in…” example works.</p>
+        <p class="hint">Everything trains from scratch on every page load, from the ~<span id="about-sentence-count">…</span> sentences in <code>data/sentences.js</code> — open that file to see (or extend) the training data.</p>
+      </section>
+    </aside>
+  </main>
+
+  <footer>Vanilla HTML5 Canvas + JavaScript · no build step, no external libraries · open <code>index.html</code> directly to run</footer>
+</div>
+
+<script src="data/sentences.js"></script>
+<script src="js/nlp.js"></script>
+<script src="js/embedding.js"></script>
+<script src="js/pca.js"></script>
+<script src="js/bigram.js"></script>
+<script src="js/render3d.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
