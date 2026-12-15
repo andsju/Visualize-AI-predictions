@@ -43,6 +43,24 @@
   els.loadingSentenceCount.textContent = SENTENCES.length;
   els.aboutSentenceCount.textContent = SENTENCES.length;
 
+  // --- language switcher -------------------------------------------------
+  // SENTENCES itself comes from data/<lang>/sentences.js, picked in
+  // index.html based on ?lang=; here we just reflect/update that choice.
+  const langSelect = document.getElementById("lang-select");
+  if (langSelect) {
+    langSelect.value = typeof LANG !== "undefined" ? LANG : "en";
+    const sourcePath = `data/${langSelect.value}/sentences.js`;
+    const dataSourceEl = document.getElementById("data-source-path");
+    const aboutDataSourceEl = document.getElementById("about-data-source-path");
+    if (dataSourceEl) dataSourceEl.textContent = sourcePath;
+    if (aboutDataSourceEl) aboutDataSourceEl.textContent = sourcePath;
+    langSelect.addEventListener("change", () => {
+      const params = new URLSearchParams(location.search);
+      params.set("lang", langSelect.value);
+      location.search = params.toString();
+    });
+  }
+
   // --- tabs ----------------------------------------------------------
   // Only one tab's visualization should drive the 3D scene at a time, so
   // switching tabs re-runs that tab's own render step.

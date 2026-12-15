@@ -24,3 +24,31 @@ Is it possible to illustrate such a model using:
 - let me choose a word and see a distance to close combinations depending on the data
 - move the "cube of words / numbers" in a 3D plane to check how close / far a word occurs to predict the possible next word
 - match correlations, like mother, father, daughter, son, king, queen, uncle, aunt
+
+---
+
+Ok.
+
+Following code changes should from now be carefully analyzed and if possible be implemented. 
+Do not change big code blocks. Keep most logic as it is in this application.
+
+Assignement
+
+Make it possible to change language of analyzed and visualized data. 
+The application now handles languages in english. This is done using:
+
+./data/sentences.js
+./tools/generate-sentences.js
+
+In order to make this workable figure out a way to handle code in `generate-sentences.js` 
+Make it possbible to break apart language specific code in `generate-sentences.js` and have this in a separate fil 
+
+Following structure could be an inspiration
+
+├── data
+│   ├── en
+│   │   └── sentences.js
+│   └── sv
+│       └── sentences.js
+└── tools
+    └── generate-sentences.js

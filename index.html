@@ -9,8 +9,16 @@
 <body>
 <div id="app">
   <header>
-    <h1>Word Prediction in 3D</h1>
-    <p>A generative-AI word predictor is a prediction machine: text → tokens → numbers → learned vectors → “what word is most likely next?”. This page trains a tiny model on the sentences in <code>data/sentences.js</code>, right in your browser, and lets you fly around the resulting 3D word space.</p>
+    <div class="header-row">
+      <h1>Word Prediction in 3D</h1>
+      <label id="lang-switcher" for="lang-select">Language
+        <select id="lang-select">
+          <option value="en">English</option>
+          <option value="sv">Svenska</option>
+        </select>
+      </label>
+    </div>
+    <p>A generative-AI word predictor is a prediction machine: text → tokens → numbers → learned vectors → “what word is most likely next?”. This page trains a tiny model on the sentences in <code id="data-source-path">data/en/sentences.js</code>, right in your browser, and lets you fly around the resulting 3D word space.</p>
   </header>
 
   <main>
@@ -86,7 +94,7 @@
         <p class="hint"><strong>2. Learn vectors.</strong> A tiny skip-gram model (word2vec-style) is trained for a number of epochs directly in your browser. It repeatedly guesses which words appear near which other words and nudges a list of numbers (a vector) per word until nearby-in-meaning words end up with similar vectors.</p>
         <p class="hint"><strong>3. Reduce to 3D.</strong> Those vectors have more than 3 numbers each (so the model has room to learn subtle patterns), so PCA — a standard dimensionality-reduction technique — squashes them down to the 3 (x, y, z) numbers you see plotted as cubes.</p>
         <p class="hint"><strong>4. Predict.</strong> The “Distances” and “Analogies” tabs use the learned vectors (nearest-neighbour search / vector arithmetic). The “Predict” tab instead uses a much simpler word-frequency table (a bigram model) to mirror exactly how the assignment’s “Eiffel Tower is in…” example works.</p>
-        <p class="hint">Everything trains from scratch on every page load, from the ~<span id="about-sentence-count">…</span> sentences in <code>data/sentences.js</code> — open that file to see (or extend) the training data.</p>
+        <p class="hint">Everything trains from scratch on every page load, from the ~<span id="about-sentence-count">…</span> sentences in <code id="about-data-source-path">data/en/sentences.js</code> — open that file to see (or extend) the training data. Use the language selector in the header to switch which per-language sentence file is loaded.</p>
       </section>
     </aside>
   </main>
@@ -94,7 +102,15 @@
   <footer>Vanilla HTML5 Canvas + JavaScript · no build step, no external libraries · open <code>index.html</code> directly to run</footer>
 </div>
 
-<script src="data/sentences.js"></script>
+<script>
+  // Resolve the active language from ?lang=xx (default "en") and load that
+  // language's sentence corpus before the rest of the app scripts run.
+  // document.write keeps this file://-friendly (no fetch()/server needed)
+  // while still letting the <select> below switch languages via reload.
+  var LANG = new URLSearchParams(location.search).get("lang") || "en";
+  if (!/^[a-z]{2}$/.test(LANG)) LANG = "en";
+  document.write('<script src="data/' + LANG + '/sentences.js"><\/script>');
+</script>
 <script src="js/nlp.js"></script>
 <script src="js/embedding.js"></script>
 <script src="js/pca.js"></script>

@@ -8,7 +8,10 @@
 
 var NLP = (function () {
   function tokenize(sentence) {
-    return sentence.toLowerCase().match(/[a-z']+/g) || [];
+    // Includes å/ä/ö (and other accented Latin letters) alongside a-z so
+    // non-English corpora, e.g. the Swedish one in data/sv/sentences.js,
+    // tokenize correctly instead of being split mid-word.
+    return sentence.toLowerCase().match(/[a-zà-öø-ÿ']+/g) || [];
   }
 
   // Builds the vocabulary (unique words + frequency) from a corpus of raw
