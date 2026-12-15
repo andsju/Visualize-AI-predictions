@@ -52,3 +52,22 @@ Following structure could be an inspiration
 │       └── sentences.js
 └── tools
     └── generate-sentences.js
+
+
+---
+
+Ok.
+
+Following code changes should from now be carefully analyzed and if possible be implemented. 
+Do not change big code blocks. Keep most logic as it is in this application.
+
+Assignement
+
+The application can handle input words using feature named "Predict the next word" and "Sentence so far"
+But, in the canvas rotating "cube of words" just one word is visualized. This feature shall be improved. 
+
+Mulitple words are shown below in a list. These words should also show up as connections in the rotating "cube of words"
+
+Update application code to predict words while words being typed
+- show multiple predicted word connections (max 5) 
+- the most likely word should be in a yellowish color 

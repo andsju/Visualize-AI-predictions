@@ -11,8 +11,9 @@
     analogyB: "#f5a623",
     analogyC: "#5ad1e6",
     analogyD: "#52d17a",
-    predictSource: "#f5a623",
-    predictTarget: "#52d17a",
+    predictSource: "#5ad1e6",
+    predictTop: "#f5c242",
+    predictOther: ["#f0a623", "#d98f3a", "#c2804a", "#a86f52"],
   };
 
   const els = {
@@ -341,30 +342,36 @@
     src.showLabel = true;
     src.labelBold = true;
     src.labelColor = COLORS.predictSource;
+
+    // Visualize every predicted next word from the list (not just the top
+    // one), one connection per word, up to 5 — the most likely word is
+    // highlighted in a yellowish color, the rest fade into darker shades.
     const lines = [];
-    if (predictions.length && positions.has(predictions[0].word)) {
-      const top = byWord.get(predictions[0].word);
-      top.color = COLORS.predictTarget;
-      top.size = 0.05;
-      top.showLabel = true;
-      top.labelBold = true;
-      top.labelColor = COLORS.predictTarget;
-      lines.push({ from: lastWord, to: predictions[0].word, color: COLORS.predictTarget, width: 2.5, arrow: true });
-    }
+    const shown = predictions.filter((p) => positions.has(p.word)).slice(0, 5);
+    shown.forEach((p, i) => {
+      const color = i === 0 ? COLORS.predictTop : COLORS.predictOther[(i - 1) % COLORS.predictOther.length];
+      const pt = byWord.get(p.word);
+      pt.color = color;
+      pt.size = i === 0 ? 0.05 : 0.04 - i * 0.002;
+      pt.showLabel = true;
+      pt.labelBold = i === 0;
+      pt.labelColor = color;
+      lines.push({ from: lastWord, to: p.word, color, width: i === 0 ? 2.5 : 1.5, arrow: true });
+    });
     renderer.setPoints(pts);
     renderer.setLines(lines);
   }
 
   els.predictInput.addEventListener("input", updatePrediction);
   els.predictExample.addEventListener("click", () => {
-    els.predictInput.value = "The eiffel tower is in";
+    els.predictInput.value = "";
     activateTab("predict");
   });
   els.predictExample2.addEventListener("click", () => {
     els.predictInput.value = "The king and the queen have a";
     activateTab("predict");
   });
-  els.predictInput.value = "The eiffel tower is in";
+  els.predictInput.value = "";
 
   // --- scene controls ------------------------------------------------------
   let autoRotate = true;

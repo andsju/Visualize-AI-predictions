@@ -190,7 +190,7 @@ function Renderer3D(canvas, opts) {
     ctx.textAlign = "center";
     ctx.textBaseline = "bottom";
     for (const { p, proj } of labelPts) {
-      const fontSize = Math.max(20, Math.min(16, 11 * proj.persp));
+      const fontSize = Math.max(30, Math.min(16, 11 * proj.persp));
       ctx.font = `${p.labelBold ? "bold " : ""}${fontSize}px system-ui, sans-serif`;
       const y = proj.sy - (p.size || 0.045) * 60 * proj.persp - 4;
       ctx.lineWidth = 3;
